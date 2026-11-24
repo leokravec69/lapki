@@ -169,6 +169,7 @@ svg.chart{width:100%;height:150px}
 
 /* --- Новости --- */
 .nwcard{cursor:pointer}
+.nw-kicker{font-size:10.5px;letter-spacing:2.2px;text-transform:uppercase;font-weight:800;color:var(--accent);opacity:.85;margin:0 0 2px}
 .nw-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.nw-h h3{margin:0}
 .nw-cnt{background:#e2574c;color:#fff;font-size:12px;font-weight:800;min-width:22px;height:22px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .nw{padding:10px 0;border-bottom:1px solid var(--line)}.nw:last-of-type{border-bottom:0}
@@ -179,6 +180,24 @@ svg.chart{width:100%;height:150px}
 .nw a{font-size:13.5px;font-weight:650;color:var(--accent);text-decoration:none}
 .nw-more{margin-top:8px;font-weight:700;color:var(--accent);font-size:14.5px}
 
+
+/* --- Выставки --- */
+.shw .cats{margin-top:2px}
+.aw-th{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none}
+.aw-ic{width:46px;height:46px;border-radius:12px;background:var(--soft,#f3ece4);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.aw-big{width:100%;max-height:320px;object-fit:contain;border-radius:14px;background:#f4f1ee;margin-top:4px;cursor:pointer}
+
+/* --- Как прошёл день --- */
+.dy-h{display:flex;align-items:center;gap:8px;justify-content:space-between}.dy-h h3{margin:0}
+.dy-st{font-size:13px;font-weight:700;color:#c2571a;background:#fff1e3;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.dy-q{margin-top:12px}.dy-t{font-weight:650;font-size:15px;margin-bottom:6px}
+.dy-emo button{font-size:22px;padding:4px 14px}
+.dy-sum{display:flex;align-items:flex-end;gap:16px;margin-top:10px}
+.dy-idx{display:flex;flex-direction:column;align-items:center;min-width:70px}.dy-idx b{font-size:38px;line-height:1;color:var(--accent)}.dy-idx span{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.2;margin-top:4px}
+.dy-week{flex:1;display:flex;gap:6px;align-items:flex-end;height:74px}
+.dy-b{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.dy-b i{display:block;width:100%;max-width:22px;border-radius:7px;background:var(--accent)}.dy-b span{font-size:11px;color:var(--muted);margin-top:4px}
+.dy-act{display:flex;gap:8px;margin-top:12px}.dy-act .btn{flex:1;font-size:14px;padding:10px 8px}
 </style>
 <!-- Yandex.Metrika -->
 <script>
@@ -237,9 +256,94 @@ const TIPS={
   dog:['Мокрый нос — не главный признак здоровья. Важнее аппетит, активность и стул.','Шоколад, виноград, изюм, лук и ксилит опасны для собак.','После прогулки в траве осматривайте подмышки, пах и уши — любимые места клещей.','Когти стучат по полу — пора стричь.','Зубы чистите хотя бы 2–3 раза в неделю специальной пастой для собак.','Норма температуры у собак — 37,5–39 °C.','Взвешивайтесь раз в месяц: у маленьких пород даже 200 г — заметно.','Летом гуляйте утром и вечером: асфальт обжигает лапы.','Собаке нужно около 50 мл воды на кг веса в сутки.','Щенок спит до 18–20 часов в сутки — это нормально.','После прививки — 10–14 дней карантина и без купания.','Перед прививкой нужна обработка от глистов за 10–14 дней.'],
   cat:['Кошки маскируют боль: следите за аппетитом и лотком.','Лилии смертельно опасны для кошек — даже пыльца.','Норма температуры у кошек — 38–39,5 °C.','Кошке нужна вода в нескольких местах — многие пьют мало.','Когтеточка спасает диван и здоровье когтей.','Домашние кошки тоже нуждаются в обработке от паразитов.','Кошка спит 12–16 часов в сутки.','Перед прививкой нужна обработка от глистов за 10–14 дней.']
 };
+/* ============ КАК ПРОШЁЛ ДЕНЬ ============ */
+const YN=(a,b)=>[['y',a||'Да',2],['n',b||'Нет',0]];
+const MOOD={k:'mood',q:'Настроение сегодня',o:[['4','😄',3],['3','🙂',2],['2','😐',1],['1','😔',0]],emo:1};
+const DAYQ={dog:[
+  {k:'walk',q:'Сколько гуляли?',o:[['0','Не гуляли',0],['30','До 30 мин',1],['60','30–60 мин',2],['90','Больше часа',3]]},
+  {k:'door',q:['Встречал у двери?','Встречала у двери?'],o:YN('Да! 🥰')},
+  {k:'cmd',q:['Слушался команд?','Слушалась команд?'],o:[['y','Отлично',2],['m','Так себе',1],['n','Совсем нет',0]]},
+  {k:'play',q:'Играли вместе?',o:YN()},MOOD],
+ cat:[
+  {k:'purr',q:['Мурчал у вас на руках?','Мурчала у вас на руках?'],o:YN('Да! 🥰')},
+  {k:'play',q:'Играли (удочка, мячик)?',o:YN()},
+  {k:'sleep',q:['Спал рядом с вами?','Спала рядом с вами?'],o:YN()},
+  {k:'pet',q:['Сам пришёл погладиться?','Сама пришла погладиться?'],o:YN()},MOOD]};
+function dyHost(){return P()}
+function dySp(){return P().species}
+function dyFem(){const h=dyHost();return h.sex==='Девочка'||(!h.sex&&dySp()==='cat')}
+function dyQs(){return DAYQ[dySp()]||DAYQ.dog}
+function dyDays(){const h=dyHost();if(!h.days)h.days={};return h.days}
+function dyScore(a){if(!a)return null;const qs=dyQs();let s=0,m=0,n=0;qs.forEach(q=>{const mx=Math.max(...q.o.map(o=>o[2]));m+=mx;const o=q.o.find(o=>o[0]===a[q.k]);if(o){s+=o[2];n++}});return n?Math.round(s/m*100):null}
+function dyDone(a){return a&&dyQs().every(q=>a[q.k]!=null)}
+function dyStreak(){const d=dyDays();let day=today(),n=0;if(!d[day])day=addDays(day,-1);while(d[day]&&Object.keys(d[day]).length){n++;day=addDays(day,-1)}return n}
+let dyEdit=false;
+function dySet(k,v){const d=dyDays();const t=today();d[t]=d[t]||{};d[t][k]=d[t][k]===v?undefined:v;if(d[t][k]===undefined)delete d[t][k];
+  Object.keys(d).sort().slice(0,-60).forEach(x=>delete d[x]);save();
+  if(dyDone(d[t])){dyEdit=false;toast(dyHost().name+': день записан 🐾');typeof goal==='function'&&goal('day_done')}
+  const y=window.scrollY;render();window.scrollTo(0,y)}
+function dyWeek(){const d=dyDays();const wd=['вс','пн','вт','ср','чт','пт','сб'];let h='';
+  for(let i=6;i>=0;i--){const day=addDays(today(),-i);const sc=dyScore(d[day]);h+=`<div class="dy-b"><i style="height:${sc==null?4:Math.max(8,sc)}%;${sc==null?'opacity:.25':''}"></i><span>${wd[parse(day).getDay()]}</span></div>`}
+  return `<div class="dy-week">${h}</div>`}
+function dayCard(){const h=dyHost();if(!h||!h.name&&!h.species)return'';const a=dyDays()[today()];const fem=dyFem();const st=dyStreak();
+  if(dyDone(a)&&!dyEdit){const sc=dyScore(a);
+    return `<div class="card dy"><div class="dy-h"><h3>✅ День записан</h3>${st>1?`<span class="dy-st">🔥 ${st} ${plural(st,'день','дня','дней')} подряд</span>`:''}</div>
+      <div class="dy-sum"><div class="dy-idx"><b>${sc}</b><span>индекс<br>счастья</span></div>${dyWeek()}</div>
+      <p class="note" style="margin:8px 0 0">${sc>=80?'Отличный день! '+esc(h.name)+' '+(fem?'счастлива':'счастлив')+' 🥰':sc>=50?'Хороший день. Завтра можно ещё немного поиграть 🙂':'Непростой день. Побудьте завтра рядом подольше 💛'}</p>
+      <div class="dy-act"><button class="btn ghost small" onclick="dyEdit=true;render()">Изменить ответы</button><button class="btn ghost small" onclick="dyRemind()">🔔 Напоминать вечером</button></div></div>`}
+  return `<div class="card dy"><div class="dy-h"><h3>${h.name?esc(h.name)+', как':'Как'} прошёл день?</h3>${st?`<span class="dy-st">🔥 ${st}</span>`:''}</div>
+    <p class="note" style="margin:0 0 6px">Пара касаний — и видно, как ${fem?'она':'он'} себя чувствует.</p>
+    ${dyQs().map(q=>`<div class="dy-q"><div class="dy-t">${Array.isArray(q.q)?q.q[fem?1:0]:q.q}</div><div class="cats ${q.emo?'dy-emo':''}">${q.o.map(o=>`<button class="${a&&a[q.k]===o[0]?'on':''}" onclick="dySet('${q.k}','${o[0]}')">${o[1]}</button>`).join('')}</div></div>`).join('')}
+    ${dyEdit?`<button class="btn ghost small" style="margin-top:10px" onclick="dyEdit=false;render()">Готово</button>`:''}</div>`}
+function dyRemind(){const h=dyHost();const t=today().replace(/-/g,'');const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const e=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lapki//RU','METHOD:PUBLISH','BEGIN:VEVENT','UID:day-'+(h.id||'pet')+'@lapki','DTSTAMP:'+stamp,'DTSTART:'+t+'T210000','DURATION:PT5M','RRULE:FREQ=DAILY',
+    'SUMMARY:'+e('🐾 '+(h.name?h.name+', как':'Как')+' прошёл день?'),'DESCRIPTION:'+e('Отметьте день в приложении: '+location.href.split('#')[0]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Как прошёл день?','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  shareFile('kak-proshel-den.ics',ics,'text/calendar');toast('Добавьте событие в календарь — он будет напоминать в 21:00')}
+/* ============ ВЫСТАВКИ И НАГРАДЫ ============ */
+const SHOW_ST=[['yes','Участвуем'],['want','Хотим попробовать'],['no','Не участвуем']];
+const SHOW_INT={dog:[['shows','🏆 Выставки'],['train','🎓 Дрессировка'],['sport','🥏 Спорт: аджилити, фрисби'],['photo','📸 Фотосессии'],['travel','✈️ Путешествия'],['friendly','☕ Дог-френдли места'],['breed','🐾 Разведение']],
+  cat:[['shows','🏆 Выставки'],['photo','📸 Фотосессии'],['travel','✈️ Путешествия'],['games','🧶 Игры и игрушки'],['groom','✂️ Груминг'],['breed','🐾 Разведение']]};
+const AW_HINT={dog:['ЛПП — лучший представитель породы','CAC','CACIB','Юный чемпион России','Чемпион России','Лучший щенок','Лучший беби'],
+  cat:['Best in Show','Номинация','CAC','CACIB','Чемпион','Интерчемпион','Лучший котёнок']};
+function shHost(){return P()}
+function shSp(){return P().species}
+function shData(){const h=shHost();if(!h.show)h.show={st:'',ints:[],awards:[]};h.show.ints=h.show.ints||[];h.show.awards=h.show.awards||[];return h.show}
+function shRender(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function setShowSt(k){const s=shData();s.st=s.st===k?'':k;save();shRender()}
+function toggleShowInt(k){const s=shData();s.ints=s.ints.includes(k)?s.ints.filter(x=>x!==k):[...s.ints,k];save();shRender()}
+function showCard(){const s=shData(),sp=shSp();const aw=[...s.awards].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `<div class="card shw"><h3>🏆 Выставки и награды</h3>
+    <label>Участвуете в выставках?</label><div class="cats">${SHOW_ST.map(([k,l])=>`<button class="${s.st===k?'on':''}" onclick="setShowSt('${k}')">${l}</button>`).join('')}</div>
+    ${s.st!=='no'?`<label style="margin-top:14px">Награды и титулы</label>
+    ${aw.length?aw.map(a=>`<div class="row tap" onclick="openAward('${a.id}')">${a.photo?`<img class="aw-th" src="${a.photo}" alt="">`:'<div class="aw-ic">🏅</div>'}<div class="grow"><div class="t" style="white-space:normal">${esc(a.title)}</div><div class="s">${[a.date?fmt(a.date)+' '+a.date.slice(0,4):'',a.event].filter(Boolean).map(esc).join(' · ')}</div></div><span class="chev">›</span></div>`).join(''):`<div class="empty" style="padding:8px 4px">Пока наград нет. Добавьте диплом — фото сохранится здесь.</div>`}
+    <button class="btn sec" style="margin-top:10px" onclick="openAward()">＋ Добавить награду</button>`:''}
+    <label style="margin-top:14px">Что ${sp==='cat'?'вам и кошке':'вам и собаке'} интересно</label>
+    <div class="cats">${(SHOW_INT[sp]||SHOW_INT.dog).map(([k,l])=>`<button class="${s.ints.includes(k)?'on':''}" onclick="toggleShowInt('${k}')">${l}</button>`).join('')}</div>
+    <p class="note" style="margin-top:8px">По интересам будем подбирать новости и мероприятия.</p></div>`}
+let AWD=null;
+function openAward(id){const s=shData();const a=id?s.awards.find(x=>x.id===id):null;AWD=a?{...a}:{id:'',date:today(),title:'',event:'',note:'',photo:''};awSheet()}
+function awKeep(){const g=k=>document.getElementById('aw-'+k);if(!g('title'))return;['date','title','event','note'].forEach(k=>AWD[k]=g(k).value.trim())}
+function awSheet(){const sp=shSp();
+  sheet(`<h3>🏅 ${AWD.id?'Награда':'Новая награда'}</h3>
+    <label>Награда или титул</label><input id="aw-title" list="aw-hints" value="${esc(AWD.title)}" placeholder="${sp==='cat'?'Best in Show':'ЛПП, CAC, Юный чемпион…'}"><datalist id="aw-hints">${(AW_HINT[sp]||AW_HINT.dog).map(h=>`<option value="${esc(h)}">`).join('')}</datalist>
+    <div class="two"><div><label>Дата</label><input type="date" id="aw-date" value="${AWD.date||''}" max="${today()}"></div><div><label>Выставка</label><input id="aw-event" value="${esc(AWD.event)}" placeholder="«Евразия 2026»"></div></div>
+    <label>Заметка</label><input id="aw-note" value="${esc(AWD.note)}" placeholder="Судья, оценка, город…">
+    <label>Фото диплома</label>${AWD.photo?`<img class="aw-big" src="${AWD.photo}" alt="" onclick="awPickPhoto()">`:`<button class="btn ghost" onclick="awPickPhoto()">📷 Добавить фото</button>`}
+    <div class="actions">${AWD.id?`<button class="btn ghost" style="color:var(--red,#c0503a)" onclick="delAward()">Удалить</button>`:''}<button class="btn" onclick="saveAward()">Сохранить</button></div>`)}
+function awPickPhoto(){awKeep();let i=document.getElementById('awPhotoIn');
+  if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='awPhotoIn';i.hidden=true;document.body.appendChild(i);
+    i.onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();const url=URL.createObjectURL(f);
+      img.onload=()=>{const m=1000,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);AWD.photo=c.toDataURL('image/jpeg',.72);awSheet()};img.src=url;e.target.value=''}}
+  i.click()}
+function saveAward(){awKeep();if(!AWD.title){toast('Напишите награду или титул');return}const s=shData();
+  if(AWD.id){const i=s.awards.findIndex(x=>x.id===AWD.id);s.awards[i]={...AWD}}else{AWD.id=uid();s.awards.push({...AWD})}
+  save();closeSheet();shRender();toast('Награда сохранена 🏆');typeof goal==='function'&&goal('award_added')}
+function delAward(){if(!confirm('Удалить эту награду?'))return;const s=shData();s.awards=s.awards.filter(x=>x.id!==AWD.id);save();closeSheet();shRender()}
 /* ============ НОВОСТИ (пока вручную; позже — news.json из GitHub Actions + DeepSeek) ============ */
 const NEWS=[
- {id:'n2611-01',sp:'dog',d:'2026-11-17',e:'🏆',t:'«Евразия 2026»: 10 тысяч собак и два главных кубка',x:'14–15 ноября в «Крокус Экспо» прошла одна из крупнейших выставок собак в России: 276 пород, участники из 49 стран. Кубок Президента РКФ взял малый вандейский бассет-гриффон, Кубок СНГ — немецкий боксёр. В этом году РКФ исполнилось 35 лет, а 2026-й объявлен годом русского охотничьего спаниеля.',src:'Радио 1',u:'https://radio1.ru/news/obschestvo/v-krokus-ekspo-zavershilas-mezhdunarodnaya-vistavka-sobak-evraziya-2026/'},
+ {id:'n2611-01',pin:1,sp:'dog',d:'2026-11-17',e:'🏆',t:'«Евразия 2026»: 10 тысяч собак и два главных кубка',x:'14–15 ноября в «Крокус Экспо» прошла одна из крупнейших выставок собак в России: 276 пород, участники из 49 стран. Кубок Президента РКФ взял малый вандейский бассет-гриффон, Кубок СНГ — немецкий боксёр. В этом году РКФ исполнилось 35 лет, а 2026-й объявлен годом русского охотничьего спаниеля.',src:'Радио 1',u:'https://radio1.ru/news/obschestvo/v-krokus-ekspo-zavershilas-mezhdunarodnaya-vistavka-sobak-evraziya-2026/'},
  {id:'n2611-02',sp:'dog',d:'2026-11-17',e:'🐩',t:'Шпицы и пудели обогнали хаски и овчарок',x:'В конце 2026 года россияне чаще всего покупают компактных собак. Лидер — померанский шпиц, пудель переживает «второе рождение» за ум и шерсть, которая почти не линяет, а вельш-корги вошёл в тройку самых популярных пород по данным РКФ.',src:'URA.RU',u:'https://ura.news/articles/1053144924'},
  {id:'n2611-03',sp:'dog',d:'2026-11-18',e:'🤖',t:'Нейросеть понимает, что собака устала, — по её морде',x:'Учёные из Хайфского университета научили ИИ замечать усталость у служебных собак по обычному видео со смартфона. Система следит за 46 точками вокруг глаз, ушей, носа и пасти. В будущем такие технологии могут подсказывать хозяевам, что питомцу пора отдохнуть.',src:'ZME Science',u:'https://www.zmescience.com/ecology/animals-ecology/scientists-taught-ai-to-recognize-a-tired-dog-by-looking-at-its-face/'},
  {id:'n2611-04',sp:'dog',d:'2026-11-16',e:'🧠',t:'Собаку не обманешь: она замечает, когда вы улыбаетесь, но сердитесь',x:'Японские исследователи надели на трёх собак шапочки для записи мозговой активности и показывали им фото хозяина вместе с его голосом. Когда весёлое лицо сочеталось с сердитым тоном, мозг собак реагировал сильнее. Исследование пока маленькое, но очень трогательное.',src:'Barkley & Paws',u:'https://www.barkleyandpaws.com/trending/daily-dog-digest-monday-november-16-2026/'},
@@ -250,7 +354,7 @@ const NEWS=[
  {id:'n2611-09',sp:'cat',d:'2026-10-30',e:'🤗',t:'Чем чаще кошка рядом — тем лучше настроение хозяина',x:'Японские учёные повесили кошкам на ошейники крошечные датчики и измерили, сколько времени они проводят рядом с хозяевами. Те, к кому кошка приходила чаще, отмечали более хорошее настроение. Важны не годы вместе, а ежедневная близость.',src:'Progressive Charlestown',u:'https://www.progressive-charlestown.com/2026/10/scientists-find-that-cats-and-their.html'},
  {id:'n2611-10',sp:'cat',d:'2026-11-18',e:'📈',t:'«Котономика»: кошки — главная статья расходов на питомцев',x:'Мировой рынок всего, что связано с кошками, превысил 100 млрд евро. На кошек приходится 38,5% всех трат на домашних животных — больше, чем на любых других питомцев. В Японии это явление даже назвали «некономикой».',src:'ПРАЙМ',u:'https://1prime.ru/20261118/koshki-875337517.html'}
 ];
-const newsFor=sp=>NEWS.filter(n=>sp==='all'||n.sp===sp||n.sp==='all').sort((a,b)=>b.d.localeCompare(a.d));
+const newsFor=sp=>NEWS.filter(n=>sp==='all'||n.sp===sp||n.sp==='all').sort((a,b)=>(b.pin||0)-(a.pin||0)||b.d.localeCompare(a.d));
 const newsUnseen=sp=>newsFor(sp).filter(n=>!(S.newsSeen||[]).includes(n.id)).length;
 let newsSp=null;
 function newsItem(n,short){return `<article class="nw"><div class="nw-top"><span class="nw-e">${n.e}</span><span class="nw-d">${fmt(n.d)}</span>${(S.newsSeen||[]).includes(n.id)?'':'<span class="nw-new">новое</span>'}</div>
@@ -260,7 +364,7 @@ function wNews(p){p=p||{species:P().species};const list=newsFor(p.species).slice
   ${list.map(n=>newsItem(n,true)).join('')}<div class="nw-more">Все новости ›</div></div>`}
 function openNews(){newsSp=P().species;tab='news';render();scrollTo(0,0)}
 function newsV(){const sp=newsSp||P().species;const list=newsFor(sp);
-  const html=`<div class="card" style="padding:16px 16px 12px"><h2 style="font-size:22px;margin:0 0 4px">Новости 🐾</h2><p class="note" style="margin:0 0 12px">Что произошло в мире собак и кошек. Обновляем каждый день.</p>
+  const html=`<div class="card" style="padding:16px 16px 12px"><div class="nw-kicker">Lapki News</div><h2 style="font-size:22px;margin:0 0 4px">Новости 🐾</h2><p class="note" style="margin:0 0 12px">Что произошло в мире собак и кошек. Обновляем каждый день.</p>
     <div class="cats">${[['dog','🐶 Собаки'],['cat','🐱 Кошки'],['all','Все']].map(([k,l])=>`<button class="${sp===k?'on':''}" onclick="newsSp='${k}';render()">${l}</button>`).join('')}</div></div>
   ${list.map(n=>`<div class="card">${newsItem(n)}</div>`).join('')||'<div class="card"><div class="empty">Новостей пока нет.</div></div>'}
   <p class="note" style="text-align:center;padding:4px 16px">Новости — короткий пересказ, подробности по ссылке на источник.</p>
@@ -271,11 +375,13 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 const ANDROID=/Android/i.test(navigator.userAgent);
 /* ============ ДАННЫЕ ============ */
 let S=load();
+/* рост в холке появился позже веса — добираем поле у старых данных */
+(S.pets||[]).forEach(p=>{p.weights=p.weights||[];p.heights=p.heights||[]});
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return{pets:[],current:null,remindTime:'10:00'}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Мало места — уменьшите фото')}}
 const uid=()=>Math.random().toString(36).slice(2,10);
 const P=()=>S.pets.find(p=>p.id===S.current)||S.pets[0];
-function newPet(o){return Object.assign({id:uid(),name:'',species:'dog',breed:'',sex:'Девочка',birth:'',color:'',chip:'',passport:'',food:'',allergy:'',vet:'',vetPhone:'',notes:'',photo:'',theme:THEMES[0][1],weights:[],records:[],plans:[],walks:{}},o)}
+function newPet(o){return Object.assign({id:uid(),name:'',species:'dog',breed:'',sex:'Девочка',birth:'',color:'',chip:'',passport:'',food:'',allergy:'',vet:'',vetPhone:'',notes:'',photo:'',theme:THEMES[0][1],weights:[],heights:[],records:[],plans:[],walks:{}},o)}
 /* ============ ДАТЫ ============ */
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -357,7 +463,7 @@ function homeV(){
   return `${installBanner()}<div class="card hero"><div class="avatar" onclick="voice(2)">${petIcon(p)}</div>
     <div class="grow"><h2>${esc(p.name)}</h2><div class="sub">${esc([SPECIES[p.species].n,p.breed,p.sex].filter(Boolean).join(' · '))}</div>
     <div class="stats">${p.birth?`<span class="pill">🎈 ${age(p.birth)}</span>`:''}<span class="pill" onclick="voice(2)">🔊 ${p.species==='cat'?'Мяу':'Гав'}</span></div></div></div>
-  ${dueCard(up)}${wNews(p)}<div class="wgrid">${wNext(p,up)}${wHuman(p)}${wProtect(p)}${wWalks(p)}${wWeight(p)}${wBday(p)}${wTip(p)}</div>
+  ${dueCard(up)}${dayCard()}${wNews(p)}<div class="wgrid">${wNext(p,up)}${wHuman(p)}${wProtect(p)}${wWalks(p)}${wWeight(p)}${wHeight(p)}${wBday(p)}${wTip(p)}</div>
   <div class="card"><h3>Ближайшие 30 дней</h3>${soon.length?soon.map(upRow).join(''):`<div class="empty">Ничего не запланировано 🎉<br>Отметьте сделанную прививку или таблетку с повтором — следующая дата посчитается сама.</div>`}</div>`;
 }
 function ring(pct,col,inner){const r=42,c=2*Math.PI*r;pct=Math.max(0,Math.min(1,pct));
@@ -438,10 +544,12 @@ function eventsMap(from,to){const p=P();const map={};const add=(d,e)=>{if(d<from
 
 /* --- Журнал --- */
 function logV(){
-  const p=P();const recs=[...p.records].filter(r=>logFilter==='all'||r.cat===logFilter).sort((a,b)=>b.date.localeCompare(a.date));const ws=[...p.weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const p=P();const recs=[...p.records].filter(r=>logFilter==='all'||r.cat===logFilter).sort((a,b)=>b.date.localeCompare(a.date));const ws=[...p.weights].sort((a,b)=>a.date.localeCompare(b.date));const hs=hSort(p.heights||[]);
   return `<div class="filter"><button class="${logFilter==='all'?'on':''}" onclick="logFilter='all';render()">Все</button>${Object.keys(CATS).map(k=>`<button class="${logFilter===k?'on':''}" onclick="logFilter='${k}';render()">${CATS[k].i} ${CATS[k].n}</button>`).join('')}</div>
   ${logFilter==='all'?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>⚖️ Вес</h3><button class="btn small sec" onclick="openWeight()">＋ Вес</button></div>
     ${ws.length>1?chart(ws):''}${weightRows(ws,6)}</div>`:''}
+  ${logFilter==='all'?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>📏 Рост в холке</h3><button class="btn small sec" onclick="openHeight()">＋ Рост</button></div>
+    ${hs.length>1?chart(hs,'cm'):''}${hRows(hs,6)}${hProgress(hs)}</div>`:''}
   <div class="card"><h3>История</h3>${recs.map(recRow).join('')||'<div class="empty">Пока пусто</div>'}</div>`;
 }
 function weightHist(){const ws=[...P().weights].sort((a,b)=>a.date.localeCompare(b.date));if(!ws.length)return '';
@@ -449,13 +557,47 @@ function weightHist(){const ws=[...P().weights].sort((a,b)=>a.date.localeCompare
 function weightRows(ws,n){if(!ws.length)return '<div class="empty">Добавьте первое взвешивание</div>';const b=P().birth;
   const rows=ws.map((w,i)=>({w,d:i?Math.round((w.kg-ws[i-1].kg)*100)/100:null})).reverse();
   return (n?rows.slice(0,n):rows).map(({w,d})=>`<div class="wrow" onclick="delWeight('${w.id}')"><div>${b?ageAt(b,w.date):fmt(w.date)}<small>${fmt(w.date)}</small></div><span class="dlt" style="color:${d>0?'#3fae7a':d<0?'var(--red)':'var(--muted,#8d8292)'}">${d===null?'':(d>0?'+':'')+String(d).replace('.',',')}</span><b>${String(w.kg).replace('.',',')} кг</b></div>`).join('')}
-function chart(ws){const W=320,H=150,pd=24,b=P().birth;const xs=ws.map(w=>b?diff(b,w.date):parse(w.date).getTime()/864e5),ys=ws.map(w=>+w.kg);
+function chart(ws,key){key=key||'kg';const W=320,H=150,pd=24,b=P().birth;const xs=ws.map(w=>b?diff(b,w.date):parse(w.date).getTime()/864e5),ys=ws.map(w=>+w[key]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)*0.9,y1=Math.max(...ys)*1.06;
   const X=t=>pd+(W-2*pd)*((t-x0)/((x1-x0)||1)),Y=v=>H-pd-(H-2*pd)*((v-y0)/((y1-y0)||1));const pts=ws.map((w,i)=>[X(xs[i]),Y(ys[i])]);
   const lab=i=>b?ageAt(b,ws[i].date).replace(/ (\d+ дн\.)$/,''):fmt(ws[i].date);const show=new Set([0,ws.length-1,Math.floor((ws.length-1)/2)]);
   return `<svg class="chart" viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#fff" stroke="var(--accent)" stroke-width="2"/><text x="${q[0]}" y="${q[1]-9}" font-size="10" text-anchor="middle" fill="#958073">${String(ys[i]).replace('.',',')}</text>`).join('')}${[...show].map(i=>`<text x="${pts[i][0]}" y="${H-6}" font-size="9" text-anchor="${i===0?'start':i===ws.length-1?'end':'middle'}" fill="#b0a5ac">${lab(i)}</text>`).join('')}</svg>`}
 function weightCard(){const ws=[...P().weights].sort((a,b)=>a.date.localeCompare(b.date));
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>⚖️ Вес по возрасту</h3><button class="btn small sec" onclick="openWeight()">＋ Вес</button></div>${ws.length>1?chart(ws):ws.length?'<p class="note">График появится после второго взвешивания.</p>':''}${weightRows(ws)}${ws.length?'<p class="note" style="margin-top:6px">Возраст на день взвешивания. Нажмите на строку, чтобы удалить.</p>':''}</div>`}
+
+/* --- Рост в холке --- */
+function hSort(hs){return [...hs].sort((a,b)=>a.date.localeCompare(b.date))}
+function hRows(hs,n){if(!hs.length)return '<div class="empty">Добавьте первый замер роста</div>';const b=P().birth;
+  const rows=hs.map((w,i)=>({w,d:i?Math.round((w.cm-hs[i-1].cm)*10)/10:null})).reverse();
+  return (n?rows.slice(0,n):rows).map(({w,d})=>`<div class="wrow" onclick="delHeight('${w.id}')"><div>${b?ageAt(b,w.date):fmt(w.date)}<small>${fmt(w.date)}</small></div><span class="dlt" style="color:${d>0?'#3fae7a':d<0?'var(--red)':'var(--muted,#8d8292)'}">${d===null?'':(d>0?'+':'')+String(d).replace('.',',')}</span><b>${String(w.cm).replace('.',',')} см</b></div>`).join('')}
+function hProgress(hs){if(hs.length<2)return '';const a=hs[0],z=hs[hs.length-1],dd=Math.round((z.cm-a.cm)*10)/10,days=diff(a.date,z.date);
+  if(days<=0)return '';return `<p class="note" style="margin:8px 0 0">📈 За ${days} ${plural(days,'день','дня','дней')} рост ${dd>0?'+':''}${String(dd).replace('.',',')} см — с ${fmt(a.date)} по ${fmt(z.date)}</p>`}
+function heightHist(){const hs=hSort(P().heights||[]);if(!hs.length)return '';
+  return `<h3 style="margin-top:20px">📈 История роста</h3>${hs.length>1?chart(hs,'cm'):'<p class="note">График появится после второго замера.</p>'}${hRows(hs)}${hProgress(hs)}`}
+function heightCard(){const hs=hSort(P().heights||[]);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>📏 Рост в холке</h3><button class="btn small sec" onclick="openHeight()">＋ Рост</button></div>${hs.length>1?chart(hs,'cm'):hs.length?'<p class="note">График появится после второго замера.</p>':''}${hRows(hs)}${hProgress(hs)}${hs.length?'<p class="note" style="margin-top:6px">Возраст на день замера. Нажмите на строку, чтобы удалить.</p>':''}</div>`}
+function wHeight(p){
+  const hs=hSort(p.heights||[]);const lh=hs[hs.length-1],ph=hs[hs.length-2];
+  if(!lh)return `<div class="w wtap" onclick="openHeight()"><div class="lbl">Рост в холке</div><div class="big">— см</div><div class="sm">Нажмите, чтобы измерить</div><div style="margin-top:auto;font-size:30px;text-align:right">📏</div></div>`;
+  const d=ph?Math.round((lh.cm-ph.cm)*10)/10:0;
+  let spark='';if(hs.length>1){const v=hs.slice(-8).map(w=>+w.cm),mn=Math.min(...v),mx=Math.max(...v);const pts=v.map((x,i)=>[i*(100/(v.length-1)),40-((x-mn)/((mx-mn)||1))*34]);
+    spark=`<svg class="spark" viewBox="-3 -3 106 46" preserveAspectRatio="none"><polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts.map(q=>q.join(',')).join(' ')}"/></svg>`}
+  return `<div class="w wtap" onclick="openHeight()"><div class="lbl">Рост в холке</div><div class="big">${lh.cm} <span style="font-size:16px">см</span></div><div class="sm">${ph?(d>0?'▲ +'+d:d<0?'▼ '+d:'без изменений')+' · ':''}${fmt(lh.date)}</div>${spark}</div>`;
+}
+function openHeight(){
+  sheet(`<h3>📏 Рост в холке · ${esc(P().name)}</h3>
+  <div class="two"><div><label>Дата (можно прошлую)</label><input type="date" id="h-date" value="${today()}"></div><div><label>Рост, см</label><input type="number" step="0.5" inputmode="decimal" id="h-cm" placeholder="25"></div></div>
+  <p class="note">Меряют от пола до высшей точки холки: питомец стоит ровно, голова не опущена.</p>
+  ${(P().birth)?`<p class="note" id="h-age">Возраст в этот день: ${ageAt(P().birth,today())}</p>`:''}
+  <div class="actions"><button class="btn" onclick="saveH()">Сохранить</button></div>${heightHist()}`);
+  setTimeout(()=>document.getElementById('h-cm').focus(),250);
+  const hd=document.getElementById('h-date');hd.max=today();
+  hd.oninput=()=>{const a=document.getElementById('h-age');if(a)a.textContent='Возраст в этот день: '+ageAt(P().birth,hd.value)};
+}
+function saveH(){const cm=parseFloat(document.getElementById('h-cm').value.replace(',','.'));const d=document.getElementById('h-date').value;
+  if(!cm||!d){toast('Введите рост в холке');return}
+  const o=P();o.heights=o.heights||[];o.heights.push({id:uid(),date:d,cm:Math.round(cm*10)/10});save();closeSheet();render();toast('Рост сохранён')}
+function delHeight(id){if(confirm('Удалить этот замер роста?')){const o=P();o.heights=(o.heights||[]).filter(x=>x.id!==id);save();render();if(document.getElementById('mask').classList.contains('open')&&document.getElementById('h-cm'))openHeight()}}
 
 /* --- Профиль питомца --- */
 function petV(){const p=P();const kv=(k,v)=>v?`<div class="kv"><span>${k}</span><b style="text-align:right">${esc(v)}</b></div>`:'';
@@ -464,7 +606,9 @@ function petV(){const p=P();const kv=(k,v)=>v?`<div class="kv"><span>${k}</span>
     ${kv('Окрас',p.color)}${kv('Чип',p.chip)}${kv('Ветпаспорт',p.passport)}${kv('Корм',p.food)}${kv('Аллергии',p.allergy)}${kv('Ветклиника',p.vet)}
     ${p.vetPhone?`<div class="kv"><span>Телефон врача</span><a href="tel:${esc(p.vetPhone)}"><b>${esc(p.vetPhone)}</b></a></div>`:''}${p.notes?`<div class="note" style="padding-top:8px">${esc(p.notes)}</div>`:''}
     <button class="btn ghost" style="margin-top:12px" onclick="openPetForm('${p.id}')">✏️ Изменить данные и цвет</button></div>
+  ${showCard()}
   ${weightCard()}
+  ${heightCard()}
   <div class="card"><h3>📱 Иконка на экране «Домой»</h3><p class="note">При установке на иконке будет фото и кличка питомца, который сейчас выбран (название можно поправить в окне «На экран Домой»). Выберите нужного питомца, затем в Safari нажмите «Поделиться» → «На экран Домой». На Android иконка всегда «Лапки».</p></div>
   <div class="card"><h3>🔔 Напоминания</h3><p class="note">Приложение работает без интернета, но присылать уведомления само не может. Ближайшие дела выгружаются в календарь телефона — он напомнит за день и в день процедуры.</p>
     <label>Время напоминания</label><input type="time" value="${S.remindTime}" onchange="S.remindTime=this.value;save()">
@@ -560,7 +704,7 @@ document.getElementById('fileIn').onchange=e=>{const file=e.target.files[0];if(!
   rd.onload=()=>{try{let o=JSON.parse(rd.result);
     if(o.dog&&o.records){o={pets:[newPet({...o.dog,species:'dog',theme:THEMES[0][1],weights:o.weights||[],records:o.records||[],plans:o.plans||[]})],remindTime:o.remindTime||'10:00'}}// копия из старой версии
     if(!Array.isArray(o.pets))throw 0;
-    if(S.pets.length&&!confirm('Заменить текущие данные данными из копии?'))return;S=Object.assign({remindTime:'10:00'},o);S.current=S.current||S.pets[0]?.id;save();tab='home';render();toast('Копия загружена')}catch(_){toast('Это не файл копии')}};rd.readAsText(file);e.target.value=''};
+    if(S.pets.length&&!confirm('Заменить текущие данные данными из копии?'))return;S=Object.assign({remindTime:'10:00'},o);S.pets.forEach(p=>{p.weights=p.weights||[];p.heights=p.heights||[]});S.current=S.current||S.pets[0]?.id;save();tab='home';render();toast('Копия загружена')}catch(_){toast('Это не файл копии')}};rd.readAsText(file);e.target.value=''};
 
 /* Календарь: iPhone открывает .ics с адреса сайта и предлагает «Добавить все».
    Файл кладём в кэш, сервис-воркер отдаёт его по адресу calendar.ics */
