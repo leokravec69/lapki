@@ -211,6 +211,13 @@ ym(window.YM_ID,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,w
 function goal(n){try{ym(window.YM_ID,'reachGoal',n)}catch(e){}}
 </script>
 <!-- /Yandex.Metrika -->
+<style>
+.free{display:inline-block;margin-left:6px;background:#e6efdc;color:#2f5d34;border-radius:99px;padding:1px 7px;font-size:10.5px;font-weight:800}
+.vacnote{background:#f3f7ec;border:1px solid #dfe9d2;border-radius:16px;padding:12px 14px;margin:12px 0 4px}
+.vacnote b{display:block;font-size:14px;margin-bottom:4px}
+.vacnote p{font-size:12.5px;line-height:1.45;color:#4a5a41;margin:0}
+.vacnote a{display:inline-block;margin-top:8px;font-weight:800;color:#2f5d34;text-decoration:none}
+</style>
 </head>
 <body>
 <header><div class="pets" id="pets"></div></header>
@@ -240,10 +247,10 @@ const CATS={
   note:{n:'Заметка',i:'📝',c:'var(--note)'}
 };
 const TEMPLATES={
-  dog:{vac:[['Комплексная вакцина',365],['Бешенство',365],['Нобивак DHPPi+L',365],['Нобивак Rabies',365],['Мультикан-8',365]],
+  dog:{vac:[['Комплексная вакцина',365],['Бешенство',365],['Нобивак DHPPi+L',365],['Нобивак Rabies',365],['Мультикан-8',365],['Лептоспироз',365],['Микроспория и трихофития',365],['Пироплазмоз (Пиродог)',365]],
        tick:[['Бравекто',84],['Симпарика',35],['НексГард',30],['Капли на холку',30],['Ошейник',150]],
        worm:[['Милпразон',90],['Мильбемакс',90],['Дронтал плюс',90],['Празицид',90]]},
-  cat:{vac:[['Комплексная вакцина',365],['Бешенство',365],['Нобивак Tricat',365],['Нобивак Rabies',365],['Пуревакс',365]],
+  cat:{vac:[['Комплексная вакцина',365],['Бешенство',365],['Нобивак Tricat',365],['Нобивак Rabies',365],['Пуревакс',365],['Микроспория и трихофития',365]],
        tick:[['Бравекто спот-он',84],['Стронгхолд',30],['Капли на холку',30],['Ошейник',150]],
        worm:[['Милпразон для кошек',90],['Мильбемакс для кошек',90],['Профендер',90]]},
   common:{med:[['Витамины',1],['Таблетка',1]],vet:[['Осмотр',0],['Чистка зубов',0],['Анализы',0]],
@@ -629,13 +636,26 @@ function openAdd(cat,id,date){const p=P();const r=id?p.records.find(x=>x.id===id
   F=r?{...r,mode:'rec'}:{id:null,cat:cat||'vac',title:'',date:date||today(),note:'',repeat:0,until:'',mode:'new',status:(date&&date>today())?'plan':'done'};formSheet()}
 function openUp(id){const u=upcoming().find(x=>x.id===id);if(!u)return;if(u.kind==='plan'){F={...u,mode:'plan'};formSheet()}else openAdd(null,u.src)}
 const REPS=[[0,'Не повторять'],[1,'Каждый день'],[7,'Раз в неделю'],[14,'Раз в 2 недели'],[21,'Раз в 3 недели'],[30,'Раз в месяц'],[35,'Раз в 35 дней'],[42,'Раз в 6 недель'],[84,'Раз в 12 недель'],[90,'Раз в 3 месяца'],[150,'Раз в 5 месяцев'],[180,'Раз в полгода'],[365,'Раз в год']];
+
+function openVacFree(){
+  sheet(`<h3>Бешенство: где сделать бесплатно</h3>
+  <p class="note" style="font-size:14px;line-height:1.5">Прививка от бешенства обязательна для всех собак и кошек. В государственных ветеринарных клиниках её делают <b>бесплатно</b> отечественной вакциной «Рабикан», с 3 месяцев, раз в год.</p>
+  <div class="card" style="margin-top:10px"><b>Как записаться</b>
+    <p class="note" style="margin-top:6px">1. Найдите государственную ветстанцию по месту жительства.<br>
+    2. Позвоните и запишитесь на вакцинацию.<br>
+    3. Возьмите ветпаспорт — отметку поставят туда.</p></div>
+  <div class="actions">
+    <a class="btn" href="https://www.gosuslugi.ru/search?q=%D0%B2%D0%B5%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D0%B0%D1%80" target="_blank" rel="noopener noreferrer" style="text-decoration:none;text-align:center">Открыть Госуслуги</a>
+    <button class="btn ghost" onclick="closeSheet()">Закрыть</button>
+  </div>`);
+}
 function formSheet(){const p=P();const reps=REPS.concat(F.repeat&&!REPS.some(r=>r[0]===+F.repeat)?[[+F.repeat,repeatText(+F.repeat)]]:[]);
   sheet(`<h3>${F.mode==='rec'?'Запись':F.mode==='plan'?'Запланировано':'Новая запись · '+esc(p.name)}</h3>
   <label>Что</label><div class="cats">${Object.keys(CATS).map(k=>`<button class="${F.cat===k?'on':''}" onclick="setF('cat','${k}')">${CATS[k].i} ${CATS[k].n}</button>`).join('')}</div>
   ${F.mode==='new'?`<label>Статус</label><div class="cats"><button class="${F.status==='done'?'on':''}" onclick="setF('status','done')">✓ Уже сделано</button><button class="${F.status==='plan'?'on':''}" onclick="setF('status','plan')">🗓 Запланировать</button></div>`:''}
   <label>Название / препарат</label><input id="f-title" value="${esc(F.title)}" placeholder="Например: ${esc(tpl(p.species,F.cat)[0]?.[0]||'')}">
-  <div class="chips">${tpl(p.species,F.cat).map((t,i)=>`<button onclick="useT(${i})">${esc(t[0])}${t[1]?' · '+repeatText(t[1]):''}</button>`).join('')}</div>
-  <div class="two"><div><label>Дата</label><input type="date" id="f-date" value="${F.date}"></div><div><label>Повторять</label><select id="f-rep">${reps.map(o=>`<option value="${o[0]}" ${+F.repeat===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div></div>
+  <div class="chips">${tpl(p.species,F.cat).map((t,i)=>`<button onclick="useT(${i})">${esc(t[0])}${t[1]?' · '+repeatText(t[1]):''}${/бешенств/i.test(t[0])?' <span class="free">бесплатно</span>':''}</button>`).join('')}</div>
+  ${F.cat==='vac'?`<div class="vacnote"><b>Бешенство — бесплатно</b><p>В государственной ветклинике собак и кошек прививают от бешенства бесплатно, вакциной «Рабикан», с 3 месяцев, раз в год. Запись — через госуслуги региона или по телефону ветстанции.</p><a href="#" onclick="event.preventDefault();openVacFree()">Как записаться ›</a></div>`:''}<div class="two"><div><label>Дата</label><input type="date" id="f-date" value="${F.date}"></div><div><label>Повторять</label><select id="f-rep">${reps.map(o=>`<option value="${o[0]}" ${+F.repeat===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div></div>
   <label>Повторять до (для курса, необязательно)</label><input type="date" id="f-until" value="${F.until||''}">
   <label>Заметка (доза, клиника, реакция)</label><textarea id="f-note" placeholder="Например: 1/4 таблетки, после еды">${esc(F.note||'')}</textarea>
   ${F.mode==='rec'&&F.repeat?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f-stop" ${F.stopped?'checked':''} style="width:auto;-webkit-appearance:checkbox;appearance:auto"> Больше не повторять</label>`:''}
