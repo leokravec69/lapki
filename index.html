@@ -218,6 +218,10 @@ function goal(n){try{ym(window.YM_ID,'reachGoal',n)}catch(e){}}
 .vacnote p{font-size:12.5px;line-height:1.45;color:#4a5a41;margin:0}
 .vacnote a{display:inline-block;margin-top:8px;font-weight:800;color:#2f5d34;text-decoration:none}
 </style>
+<style>
+.sheet-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,0,0,.06);color:#6b5647;font-size:18px;line-height:1;font-weight:700;cursor:pointer}
+#sheet{position:relative}
+</style>
 </head>
 <body>
 <header><div class="pets" id="pets"></div></header>
@@ -629,7 +633,7 @@ function petV(){const p=P();const kv=(k,v)=>v?`<div class="kv"><span>${k}</span>
 function delPet(){const p=P();if(!confirm('Удалить '+p.name+' и все записи? Это нельзя отменить.'))return;S.pets=S.pets.filter(x=>x.id!==p.id);S.current=S.pets[0]?.id||null;save();OB={step:0};tab='home';render()}
 
 /* ============ ФОРМЫ ============ */
-function sheet(html){document.getElementById('sheet').innerHTML='<div class="grab"></div>'+html;document.getElementById('mask').classList.add('open')}
+function sheet(html){document.getElementById('sheet').innerHTML='<div class="grab"></div><button class="sheet-x" aria-label="Закрыть">✕</button>'+html;document.getElementById('mask').classList.add('open')}
 function closeSheet(){document.getElementById('mask').classList.remove('open')}
 let F={};
 function openAdd(cat,id,date){const p=P();const r=id?p.records.find(x=>x.id===id):null;
@@ -825,6 +829,37 @@ document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>{tab=
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+</script>
+<script>
+/* --- Шторку можно свернуть: свайп вниз по ручке и по шапке --- */
+(function(){
+  var startY=0, dy=0, drag=false, sheet=null, mask=null;
+  function grab(){ sheet=document.getElementById('sheet'); mask=document.getElementById('mask'); }
+  document.addEventListener('touchstart', function(e){
+    grab(); if(!sheet||!mask||!mask.classList.contains('open')) return;
+    if(e.touches.length!==1) return;
+    if(!e.target.closest('#sheet')) return;
+    if(sheet.scrollTop>2) return;
+    startY=e.touches[0].clientY; dy=0; drag=true;
+    sheet.style.transition='none';
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    if(!drag) return;
+    dy=e.touches[0].clientY-startY;
+    if(dy<0) dy=0;
+    sheet.style.transform='translateY('+dy+'px)';
+  }, {passive:true});
+  document.addEventListener('touchend', function(){
+    if(!drag) return; drag=false;
+    sheet.style.transition='transform .22s ease';
+    if(dy>90){ sheet.style.transform='translateY(110%)'; setTimeout(function(){ closeSheet(); sheet.style.transform=''; sheet.style.transition=''; },180); }
+    else { sheet.style.transform=''; setTimeout(function(){ sheet.style.transition=''; },220); }
+  });
+  document.addEventListener('click', function(e){
+    var x=e.target.closest('.sheet-x'); if(!x) return;
+    e.preventDefault(); closeSheet();
+  });
+})();
 </script>
 </body>
 </html>
